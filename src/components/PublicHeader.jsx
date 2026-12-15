@@ -40,10 +40,10 @@ export default function PublicHeader() {
 
           <div className="min-w-0">
             <h1 className="truncate text-sm font-bold tracking-tight text-slate-900 sm:text-lg">
-              Dashboard Mantap Boltim
+              Dashboard PANTAU-DESA
             </h1>
             <p className="truncate text-[11px] text-slate-500 sm:text-xs">
-              Manajemen Data Terpadu Boltim
+              Pangkalan Data Terpadu Komoditas Desa
             </p>
           </div>
         </Link>

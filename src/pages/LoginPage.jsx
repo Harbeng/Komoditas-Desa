@@ -155,7 +155,7 @@ export default function LoginPage() {
               )}
             </div>
             <h1 className="text-xl font-bold tracking-tight">
-              Login Sistem Komoditas
+              Login PANTAU-DESA
             </h1>
             <p className="mt-1 text-xs text-indigo-100">
               Portal Admin, Approver & Kepala Desa
