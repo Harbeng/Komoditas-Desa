@@ -182,7 +182,7 @@ export default function ProfilePage() {
     }
 
     setTestingWa(true);
-    const pesanTes = `*[TES KONEKSI SI-KOMODITAS]*\nHalo *${nama}*, nomor WhatsApp Anda (${noHp}) telah berhasil terhubung dengan sistem notifikasi otomatis SI-Komoditas Kabupaten.`;
+    const pesanTes = `*[TES KONEKSI SISTEM PANTAU-DESA]*\nHalo *${nama}*, nomor WhatsApp Anda (${noHp}) telah berhasil terhubung dengan sistem notifikasi otomatis SI-Komoditas Kabupaten.`;
     const res = await sendWhatsAppFonnte(noHp.trim(), pesanTes);
     setTestingWa(false);
 

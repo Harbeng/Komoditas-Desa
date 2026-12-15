@@ -20,7 +20,20 @@ const NAMA_BULAN = [
   'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
 ];
 
+const matchesPeriodeBulan = (dbBulan, targetBulan) => {
+  if (dbBulan === null || dbBulan === undefined) return false;
+  if (Number(dbBulan) === Number(targetBulan)) return true;
+  const namaTarget = NAMA_BULAN[Number(targetBulan) - 1]?.toLowerCase();
+  return String(dbBulan).trim().toLowerCase() === namaTarget;
+};
+
+const matchesPeriodeTahun = (dbTahun, targetTahun) => {
+  if (dbTahun === null || dbTahun === undefined) return false;
+  return Number(dbTahun) === Number(targetTahun);
+};
+
 export default function AdminDashboard() {
+  const { showToast } = useDialog();
   const now = new Date();
   const [bulan, setBulan] = useState(now.getMonth() + 1);
   const [tahun, setTahun] = useState(now.getFullYear());
@@ -62,31 +75,41 @@ export default function AdminDashboard() {
       supabase.from('form_categories').select('*').order('urutan'),
       supabase
         .from('laporan_desa')
-        .select('*, profiles(nama)')
-        .eq('periode_bulan', bulan)
-        .eq('periode_tahun', tahun),
+        .select('*')
+        .order('created_at', { ascending: false }),
     ]);
 
     const kecs = kecData || [];
     const desas = desaData || [];
-    const laporans = laporanData || [];
+    const laporansPeriode = (laporanData || []).filter(
+      (l) =>
+        matchesPeriodeBulan(l.periode_bulan, bulan) &&
+        matchesPeriodeTahun(l.periode_tahun, tahun)
+    );
 
     setKecamatanList(kecs);
     setCategories(catData || []);
 
-    setStats({
-      totalKecamatan: kecs.length,
-      totalDesa: desas.length,
-      totalUsers: userCount || 0,
-      totalLaporanPeriode: laporans.length,
-    });
-
     const merged = desas.map((d) => {
-      const lap = laporans.find((l) => l.desa_id === d.id);
+      const lap = laporansPeriode.find((l) => l.desa_id === d.id);
       return {
         ...d,
         laporan: lap || null,
       };
+    });
+
+    const filteredDesas =
+      filterKecId === 'ALL'
+        ? merged
+        : merged.filter((d) => d.kecamatan_id === filterKecId);
+
+    const jumlahLaporanMasuk = filteredDesas.filter((d) => Boolean(d.laporan)).length;
+
+    setStats({
+      totalKecamatan: kecs.length,
+      totalDesa: filterKecId === 'ALL' ? desas.length : filteredDesas.length,
+      totalUsers: userCount || 0,
+      totalLaporanPeriode: jumlahLaporanMasuk,
     });
 
     setDesaMonitoring(merged);
@@ -95,7 +118,7 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     fetchMonitoringData();
-  }, [bulan, tahun]);
+  }, [bulan, tahun, filterKecId]);
 
   const handleOpenDetail = async (desaItem) => {
     if (!desaItem.laporan) return;
